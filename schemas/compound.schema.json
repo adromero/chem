@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chem-lang.dev/schemas/compound.schema.json",
+  "title": "Chem Compound",
+  "description": "Manifest for a single compound (feature, reagent, solvent, or catalyst). Declares its units, exports, imports, signals, and assays.",
+  "type": "object",
+  "required": ["compound", "units"],
+  "additionalProperties": false,
+  "properties": {
+    "compound": {
+      "type": "string",
+      "description": "Name of this compound. Must be unique within the workspace.",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+
+    "type": {
+      "type": "string",
+      "description": "Compound type. Determines bond rules and visibility. Defaults to 'compound' (standard feature).",
+      "enum": ["compound", "reagent", "solvent", "catalyst"],
+      "default": "compound"
+    },
+
+    "description": {
+      "type": "string",
+      "description": "Brief description of what this compound does. Used by AI for context."
+    },
+
+    "exports": {
+      "type": "object",
+      "description": "What this compound exposes through its public surface. Grouped by role.",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string" },
+        "uniqueItems": true
+      }
+    },
+
+    "imports": {
+      "type": "array",
+      "description": "Other compounds this compound depends on. Only the public surface is accessible (unless rules say otherwise).",
+      "items": {
+        "$ref": "#/$defs/ImportDeclaration"
+      },
+      "uniqueItems": true
+    },
+
+    "units": {
+      "type": "array",
+      "description": "All units (source modules) in this compound.",
+      "items": {
+        "$ref": "#/$defs/UnitDeclaration"
+      }
+    },
+
+    "signals": {
+      "type": "object",
+      "description": "Signal declarations for this compound.",
+      "additionalProperties": false,
+      "properties": {
+        "emits": {
+          "type": "array",
+          "description": "Signals that reactions in this compound can emit.",
+          "items": {
+            "$ref": "#/$defs/SignalEmission"
+          }
+        },
+        "listens": {
+          "type": "array",
+          "description": "Signals this compound reacts to.",
+          "items": {
+            "$ref": "#/$defs/SignalListener"
+          }
+        }
+      }
+    },
+
+    "assays": {
+      "type": "array",
+      "description": "Test declarations for this compound.",
+      "items": {
+        "$ref": "#/$defs/AssayDeclaration"
+      }
+    },
+
+    "wiring": {
+      "type": "array",
+      "description": "Interface-to-adapter bindings. Only valid in catalyst compounds.",
+      "items": {
+        "$ref": "#/$defs/WiringDeclaration"
+      }
+    }
+  },
+
+  "$defs": {
+    "ImportDeclaration": {
+      "type": "object",
+      "required": ["compound"],
+      "additionalProperties": false,
+      "properties": {
+        "compound": {
+          "type": "string",
+          "description": "Name of the compound to import from."
+        },
+        "units": {
+          "type": "array",
+          "description": "Specific units to import. If omitted, the entire public surface is available.",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        }
+      }
+    },
+
+    "UnitDeclaration": {
+      "type": "object",
+      "required": ["role", "name", "file"],
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "type": "string",
+          "description": "Architectural role of this unit.",
+          "enum": ["element", "molecule", "reaction", "interface", "adapter", "buffer"]
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the exported class, function, interface, or type."
+        },
+        "file": {
+          "type": "string",
+          "description": "Relative path from the compound root to the source file."
+        },
+        "depends_on": {
+          "type": "array",
+          "description": "Other units this unit depends on (within or across compounds via imports).",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "implements": {
+          "type": "array",
+          "description": "Interfaces this unit implements. Only valid for adapters.",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "wraps": {
+          "type": "array",
+          "description": "What this buffer wraps. Only valid for buffers.",
+          "items": {
+            "type": "string",
+            "enum": ["reaction", "buffer"]
+          },
+          "uniqueItems": true
+        },
+        "emits": {
+          "type": "array",
+          "description": "Signals this unit emits. Only valid for reactions.",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        }
+      }
+    },
+
+    "SignalEmission": {
+      "type": "object",
+      "required": ["signal"],
+      "additionalProperties": false,
+      "properties": {
+        "signal": {
+          "type": "string",
+          "description": "Signal name (e.g., 'report.generated')."
+        },
+        "emitted_by": {
+          "type": "string",
+          "description": "Name of the reaction that emits this signal."
+        },
+        "payload": {
+          "type": "string",
+          "description": "TypeScript type for the signal payload."
+        }
+      }
+    },
+
+    "SignalListener": {
+      "type": "object",
+      "required": ["signal", "handler"],
+      "additionalProperties": false,
+      "properties": {
+        "signal": {
+          "type": "string",
+          "description": "Signal name to listen for."
+        },
+        "handler": {
+          "type": "string",
+          "description": "Name of the reaction that handles this signal."
+        }
+      }
+    },
+
+    "AssayDeclaration": {
+      "type": "object",
+      "required": ["name", "file"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Test name."
+        },
+        "file": {
+          "type": "string",
+          "description": "Relative path from the compound root to the test file."
+        },
+        "subjects": {
+          "type": "array",
+          "description": "Units being tested.",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "mocks": {
+          "type": "array",
+          "description": "Interfaces that are mocked in this test.",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        }
+      }
+    },
+
+    "WiringDeclaration": {
+      "type": "object",
+      "required": ["interface", "adapter", "compound"],
+      "additionalProperties": false,
+      "properties": {
+        "interface": {
+          "type": "string",
+          "description": "Interface name to bind."
+        },
+        "adapter": {
+          "type": "string",
+          "description": "Adapter name that implements the interface."
+        },
+        "compound": {
+          "type": "string",
+          "description": "Compound where the interface and adapter are defined."
+        },
+        "profile": {
+          "type": "string",
+          "description": "Environment profile for this binding (e.g., 'dev', 'prod'). If omitted, applies to all profiles.",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        }
+      }
+    }
+  }
+}

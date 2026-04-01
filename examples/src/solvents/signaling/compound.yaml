@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../../../../schemas/compound.schema.json
+
+compound: signaling
+type: solvent
+description: "Event bus for cross-compound communication via signals."
+
+exports:
+  interfaces: [SignalEmitter, SignalListener]
+
+units:
+  - role: interface
+    name: SignalEmitter
+    file: ./interfaces/SignalEmitter.ts
+
+  - role: interface
+    name: SignalListener
+    file: ./interfaces/SignalListener.ts
+
+  - role: adapter
+    name: InMemorySignalBus
+    file: ./adapters/InMemorySignalBus.ts
+    implements: [SignalEmitter, SignalListener]
+
+assays:
+  - name: InMemorySignalBus.test
+    file: ./assays/InMemorySignalBus.test.ts
+    subjects: [InMemorySignalBus]
+    mocks: []

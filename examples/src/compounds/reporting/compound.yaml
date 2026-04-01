@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../../../schemas/compound.schema.json
+
+compound: reporting
+description: "Generate, persist, and retrieve structured reports."
+
+# ---------------------------------------------------------------------------
+# Public surface — what other compounds can import
+# ---------------------------------------------------------------------------
+exports:
+  elements:   [ReportId]
+  molecules:  [ReportDocument]
+  reactions:  [generateReport]
+  interfaces: [ReportRepository]
+
+# ---------------------------------------------------------------------------
+# Dependencies on other compounds (public surface only)
+# ---------------------------------------------------------------------------
+imports:
+  - compound: identity
+    units: [UserId]
+
+# ---------------------------------------------------------------------------
+# Units — every source module in this compound
+# ---------------------------------------------------------------------------
+units:
+  - role: element
+    name: ReportId
+    file: ./elements/ReportId.ts
+
+  - role: molecule
+    name: ReportDocument
+    file: ./molecules/ReportDocument.ts
+    depends_on: [ReportId]
+
+  - role: reaction
+    name: generateReport
+    file: ./reactions/generateReport.ts
+    depends_on: [ReportDocument, ReportRepository]
+    emits: [report.generated]
+
+  - role: interface
+    name: ReportRepository
+    file: ./interfaces/ReportRepository.ts
+    depends_on: [ReportDocument]
+
+  - role: adapter
+    name: JsonReportRepository
+    file: ./adapters/JsonReportRepository.ts
+    implements: [ReportRepository]
+    depends_on: [ReportDocument]
+
+  - role: adapter
+    name: PostgresReportRepository
+    file: ./adapters/PostgresReportRepository.ts
+    implements: [ReportRepository]
+    depends_on: [ReportDocument]
+
+# ---------------------------------------------------------------------------
+# Signals
+# ---------------------------------------------------------------------------
+signals:
+  emits:
+    - signal: report.generated
+      emitted_by: generateReport
+      payload: ReportDocument
+
+# ---------------------------------------------------------------------------
+# Assays — tests
+# ---------------------------------------------------------------------------
+assays:
+  - name: ReportId.test
+    file: ./assays/ReportId.test.ts
+    subjects: [ReportId]
+
+  - name: ReportDocument.test
+    file: ./assays/ReportDocument.test.ts
+    subjects: [ReportDocument]
+
+  - name: generateReport.test
+    file: ./assays/generateReport.test.ts
+    subjects: [generateReport]
+    mocks: [ReportRepository]

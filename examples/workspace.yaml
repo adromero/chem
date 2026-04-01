@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../schemas/workspace.schema.json
+
+workspace: myapp
+
+# ---------------------------------------------------------------------------
+# Roles — the architectural archetypes a unit can have
+# ---------------------------------------------------------------------------
+roles:
+  element:
+    description: "Immutable value object. No dependencies beyond other elements."
+    folder: elements
+
+  molecule:
+    description: "Domain state composed of elements and other molecules."
+    folder: molecules
+
+  reaction:
+    description: "Workflow or use case. Orchestrates molecules through interfaces."
+    folder: reactions
+
+  interface:
+    description: "Contract / port. Defines a capability without committing to an implementation."
+    folder: interfaces
+
+  adapter:
+    description: "Concrete implementation of an interface. Touches the outside world."
+    folder: adapters
+
+  buffer:
+    description: "Middleware. Wraps reactions to add cross-cutting behavior (auth, validation, rate limiting)."
+    folder: buffers
+
+# ---------------------------------------------------------------------------
+# Bonds — what each role is allowed to import
+# ---------------------------------------------------------------------------
+bonds:
+  element:   [element]
+  molecule:  [element, molecule]
+  reaction:  [element, molecule, interface]
+  interface: [element, molecule]
+  adapter:   [element, molecule, interface, adapter]
+  buffer:    [element, molecule, interface]
+
+# ---------------------------------------------------------------------------
+# Compound types — categories of compounds with distinct visibility rules
+# ---------------------------------------------------------------------------
+compound_types:
+  compound:
+    description: "Standard feature compound. The default."
+    importable_by: all
+    can_import: [compound, reagent]
+
+  reagent:
+    description: "Shared domain building blocks. Available to all compounds. Cannot import feature compounds."
+    importable_by: all
+    can_import: [reagent]
+
+  solvent:
+    description: "Cross-cutting infrastructure (logging, config, auth context). Implicitly available everywhere."
+    importable_by: all
+    can_import: [reagent]
+    implicit: true
+
+  catalyst:
+    description: "Composition root. Wires adapters to interfaces. Singleton. Cannot be imported."
+    importable_by: none
+    can_import: [compound, reagent, solvent]
+    singleton: true
+    allowed_roles: [adapter]
+
+# ---------------------------------------------------------------------------
+# Signals — global event registry (optional, for documentation)
+# ---------------------------------------------------------------------------
+signals:
+  naming: dot_separated
+  registry:
+    - name: report.generated
+      description: "Fired after a report is successfully generated and persisted."
+      payload: ReportDocument
+
+    - name: user.registered
+      description: "Fired when a new user completes registration."
+      payload: UserRef
+
+# ---------------------------------------------------------------------------
+# Paths — where each compound type lives on disk
+# ---------------------------------------------------------------------------
+paths:
+  compounds: ./src/compounds
+  reagents:  ./src/reagents
+  solvents:  ./src/solvents
+  catalyst:  ./src/catalyst
+
+# ---------------------------------------------------------------------------
+# Rules — global policies
+# ---------------------------------------------------------------------------
+rules:
+  cross_compound_imports: public_only
+  role_from_path: true
+  public_surface: public.ts
+  manifest_filename: compound.yaml

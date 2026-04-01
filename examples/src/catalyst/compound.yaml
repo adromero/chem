@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../../schemas/compound.schema.json
+
+compound: catalyst
+type: catalyst
+description: "Composition root. Wires adapters to interfaces and boots the application."
+
+wiring:
+  # --- Reporting ---
+  - interface: ReportRepository
+    adapter: PostgresReportRepository
+    compound: reporting
+    profile: prod
+
+  - interface: ReportRepository
+    adapter: JsonReportRepository
+    compound: reporting
+    profile: dev
+
+  # --- Notifications ---
+  - interface: NotificationService
+    adapter: EmailNotificationService
+    compound: notifications
+    profile: prod
+
+  - interface: NotificationService
+    adapter: NoopNotificationService
+    compound: notifications
+    profile: dev
+
+  # --- Observability ---
+  - interface: Logger
+    adapter: PinoLogger
+    compound: observability
+    profile: prod
+
+  - interface: Logger
+    adapter: ConsoleLogger
+    compound: observability
+    profile: dev
+
+  - interface: Telemetry
+    adapter: OtelTelemetry
+    compound: observability
+    profile: prod
+
+  - interface: Telemetry
+    adapter: NoopTelemetry
+    compound: observability
+    profile: dev
+
+  # --- Signaling ---
+  - interface: SignalEmitter
+    adapter: InMemorySignalBus
+    compound: signaling
+
+  - interface: SignalListener
+    adapter: InMemorySignalBus
+    compound: signaling
+
+  # --- API ---
+  - interface: AuthContext
+    adapter: JwtAuthContext
+    compound: api

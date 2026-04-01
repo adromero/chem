@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../schemas/compound.schema.json
+
+compound: identity
+type: reagent
+description: "Shared identity primitives used across all feature compounds."
+
+exports:
+  elements:  [UserId, Email]
+  molecules: [UserRef]
+
+units:
+  - role: element
+    name: UserId
+    file: ./elements/UserId.ts
+
+  - role: element
+    name: Email
+    file: ./elements/Email.ts
+
+  - role: molecule
+    name: UserRef
+    file: ./molecules/UserRef.ts
+    depends_on: [UserId, Email]
+
+assays:
+  - name: UserId.test
+    file: ./assays/UserId.test.ts
+    subjects: [UserId]
+
+  - name: Email.test
+    file: ./assays/Email.test.ts
+    subjects: [Email]

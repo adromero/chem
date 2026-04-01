@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chem-lang.dev/schemas/workspace.schema.json",
+  "title": "Chem Workspace",
+  "description": "Root configuration for a Chem-based repository. Defines roles, bond rules, compound types, and global paths.",
+  "type": "object",
+  "required": ["workspace", "roles", "bonds", "paths"],
+  "additionalProperties": false,
+  "properties": {
+    "workspace": {
+      "type": "string",
+      "description": "Name of the workspace (typically the project/repo name).",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+
+    "roles": {
+      "type": "object",
+      "description": "Unit roles that can exist within compounds. Each role has a description and an optional folder convention.",
+      "additionalProperties": {
+        "$ref": "#/$defs/RoleDefinition"
+      },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      }
+    },
+
+    "bonds": {
+      "type": "object",
+      "description": "Dependency rules. Keys are role names; values list which roles that role may import from.",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string" },
+        "uniqueItems": true
+      },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      }
+    },
+
+    "compound_types": {
+      "type": "object",
+      "description": "Types of compounds beyond the default. Each type can override bond rules and visibility.",
+      "additionalProperties": {
+        "$ref": "#/$defs/CompoundTypeDefinition"
+      },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      }
+    },
+
+    "signals": {
+      "type": "object",
+      "description": "Global signal registry. Optional — signals can also be declared inline in compound manifests.",
+      "properties": {
+        "naming": {
+          "type": "string",
+          "description": "Naming convention for signals.",
+          "enum": ["dot_separated", "slash_separated", "free"],
+          "default": "dot_separated"
+        },
+        "registry": {
+          "type": "array",
+          "description": "Known signals. Not exhaustive — compounds can declare new ones. This is for documentation and cross-referencing.",
+          "items": {
+            "$ref": "#/$defs/SignalDefinition"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "paths": {
+      "type": "object",
+      "description": "Filesystem paths for each compound type.",
+      "required": ["compounds"],
+      "additionalProperties": false,
+      "properties": {
+        "compounds": {
+          "type": "string",
+          "description": "Root directory for standard feature compounds."
+        },
+        "reagents": {
+          "type": "string",
+          "description": "Root directory for reagent (shared utility) compounds."
+        },
+        "solvents": {
+          "type": "string",
+          "description": "Root directory for solvent (cross-cutting) compounds."
+        },
+        "catalyst": {
+          "type": "string",
+          "description": "Path to the catalyst (composition root) compound."
+        }
+      }
+    },
+
+    "rules": {
+      "type": "object",
+      "description": "Global rules that apply across all compounds.",
+      "additionalProperties": false,
+      "properties": {
+        "cross_compound_imports": {
+          "type": "string",
+          "description": "How cross-compound imports are governed.",
+          "enum": ["public_only", "unrestricted"],
+          "default": "public_only"
+        },
+        "role_from_path": {
+          "type": "boolean",
+          "description": "If true, a unit's role is inferred from its folder name (e.g., elements/, reactions/).",
+          "default": true
+        },
+        "public_surface": {
+          "type": "string",
+          "description": "Filename that acts as the compound's public membrane.",
+          "default": "public.ts"
+        },
+        "manifest_filename": {
+          "type": "string",
+          "description": "Filename for compound manifests.",
+          "default": "compound.yaml"
+        }
+      }
+    }
+  },
+
+  "$defs": {
+    "RoleDefinition": {
+      "type": "object",
+      "required": ["description", "folder"],
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "What this role represents architecturally."
+        },
+        "folder": {
+          "type": "string",
+          "description": "Conventional folder name for units of this role.",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        }
+      }
+    },
+
+    "CompoundTypeDefinition": {
+      "type": "object",
+      "required": ["description"],
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "importable_by": {
+          "type": "string",
+          "description": "Who can import from compounds of this type.",
+          "enum": ["all", "none", "same_type"],
+          "default": "all"
+        },
+        "can_import": {
+          "type": "array",
+          "description": "Which compound types this type can import from.",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "implicit": {
+          "type": "boolean",
+          "description": "If true, compounds of this type are available without explicit import declarations.",
+          "default": false
+        },
+        "singleton": {
+          "type": "boolean",
+          "description": "If true, only one compound of this type may exist.",
+          "default": false
+        },
+        "allowed_roles": {
+          "type": "array",
+          "description": "Restrict which unit roles can appear in compounds of this type. If omitted, all roles are allowed.",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        }
+      }
+    },
+
+    "SignalDefinition": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Signal identifier (e.g., 'report.generated')."
+        },
+        "description": {
+          "type": "string"
+        },
+        "payload": {
+          "type": "string",
+          "description": "TypeScript type or interface name for the signal's payload."
+        }
+      }
+    }
+  }
+}

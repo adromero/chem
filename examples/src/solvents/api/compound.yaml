@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../../../../schemas/compound.schema.json
+
+compound: api
+type: solvent
+description: "HTTP middleware buffers for API request handling."
+
+exports:
+  interfaces: [AuthContext]
+
+units:
+  - role: interface
+    name: AuthContext
+    file: ./interfaces/AuthContext.ts
+
+  - role: buffer
+    name: authGuard
+    file: ./buffers/authGuard.ts
+    wraps: [reaction]
+    depends_on: [AuthContext]
+
+  - role: buffer
+    name: rateLimiter
+    file: ./buffers/rateLimiter.ts
+    wraps: [reaction]
+
+  - role: buffer
+    name: validateInput
+    file: ./buffers/validateInput.ts
+    wraps: [reaction, buffer]
+
+  - role: adapter
+    name: JwtAuthContext
+    file: ./adapters/JwtAuthContext.ts
+    implements: [AuthContext]
+
+assays:
+  - name: authGuard.test
+    file: ./assays/authGuard.test.ts
+    subjects: [authGuard]
+    mocks: [AuthContext]
+
+  - name: rateLimiter.test
+    file: ./assays/rateLimiter.test.ts
+    subjects: [rateLimiter]
+    mocks: []

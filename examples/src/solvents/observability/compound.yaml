@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../../../schemas/compound.schema.json
+
+compound: observability
+type: solvent
+description: "Logging and telemetry infrastructure. Implicitly available to all compounds."
+
+exports:
+  interfaces: [Logger, Telemetry]
+
+units:
+  - role: interface
+    name: Logger
+    file: ./interfaces/Logger.ts
+
+  - role: interface
+    name: Telemetry
+    file: ./interfaces/Telemetry.ts
+
+  - role: adapter
+    name: PinoLogger
+    file: ./adapters/PinoLogger.ts
+    implements: [Logger]
+
+  - role: adapter
+    name: ConsoleLogger
+    file: ./adapters/ConsoleLogger.ts
+    implements: [Logger]
+
+  - role: adapter
+    name: OtelTelemetry
+    file: ./adapters/OtelTelemetry.ts
+    implements: [Telemetry]
+
+  - role: adapter
+    name: NoopTelemetry
+    file: ./adapters/NoopTelemetry.ts
+    implements: [Telemetry]
+
+assays:
+  - name: PinoLogger.test
+    file: ./assays/PinoLogger.test.ts
+    subjects: [PinoLogger]
+    mocks: []
+
+  - name: OtelTelemetry.test
+    file: ./assays/OtelTelemetry.test.ts
+    subjects: [OtelTelemetry]
+    mocks: []

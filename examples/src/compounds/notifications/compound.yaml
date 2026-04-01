@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../../../../schemas/compound.schema.json
+
+compound: notifications
+description: "Sends notifications in response to system events."
+
+exports:
+  reactions:  [sendReportNotification]
+  interfaces: [NotificationService]
+
+imports:
+  - compound: identity
+    units: [UserRef]
+
+units:
+  - role: interface
+    name: NotificationService
+    file: ./interfaces/NotificationService.ts
+
+  - role: adapter
+    name: EmailNotificationService
+    file: ./adapters/EmailNotificationService.ts
+    implements: [NotificationService]
+
+  - role: adapter
+    name: NoopNotificationService
+    file: ./adapters/NoopNotificationService.ts
+    implements: [NotificationService]
+
+  - role: reaction
+    name: sendReportNotification
+    file: ./reactions/sendReportNotification.ts
+    depends_on: [NotificationService]
+
+signals:
+  listens:
+    - signal: report.generated
+      handler: sendReportNotification
+
+assays:
+  - name: sendReportNotification.test
+    file: ./assays/sendReportNotification.test.ts
+    subjects: [sendReportNotification]
+    mocks: [NotificationService]
