@@ -13,7 +13,9 @@
     "check:manifest": "tsx src/cli.ts check examples/workspace.yaml --manifest-only",
     "scaffold": "tsx src/cli.ts scaffold examples/workspace.yaml",
     "scaffold:dry": "tsx src/cli.ts scaffold examples/workspace.yaml --dry-run",
-    "analyze": "tsx src/cli.ts analyze examples/workspace.yaml"
+    "analyze": "tsx src/cli.ts analyze examples/workspace.yaml",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "ts-morph": "^25.0.0",
@@ -22,6 +24,7 @@
   "devDependencies": {
     "@types/node": "^22.0.0",
     "tsx": "^4.19.0",
-    "typescript": "^5.8.0"
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
   }
 }
