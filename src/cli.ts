@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { cmdCheck } from "./cmd-check.js";
 import { cmdScaffold } from "./cmd-scaffold.js";
 import { cmdAnalyze } from "./cmd-analyze.js";

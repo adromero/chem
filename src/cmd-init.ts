@@ -1,6 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { stringify } from "yaml";
+import { generateClaudeMd } from "./template-claude-md.js";
 
 const R = "\x1b[0m";
 const RED = "\x1b[31m";
@@ -118,6 +119,11 @@ plus the directory structure for compounds, reagents, solvents, and catalyst.
   // Write workspace.yaml
   fs.writeFileSync(wsPath, yamlContent, "utf-8");
   console.log(`  ${GRN}+${R}  workspace.yaml`);
+
+  // Write CLAUDE.md
+  const claudeMdPath = path.join(baseDir, "CLAUDE.md");
+  fs.writeFileSync(claudeMdPath, generateClaudeMd(name), "utf-8");
+  console.log(`  ${GRN}+${R}  CLAUDE.md`);
 
   // Create directories
   const dirs = [
